@@ -77,6 +77,12 @@ local function extract_subcommands(text)
     local found, seen = {}, {}
     if not text then return found end
     for line in text:gmatch("[^\r\n]+") do
+        -- Some tools indent their command table with a single TAB instead of
+        -- spaces ("go help" prints "\tbuild       compile packages ...").
+        -- Expand leading tabs so those rows match the same pattern below;
+        -- without this, tab-indented help produced zero subcommands and
+        -- silently disabled subcommand-typo detection for that tool.
+        line = line:gsub("^\t+", "    ")
         -- Require a genuine columnar gap (2+ spaces) between the token and
         -- the description that follows -- single-space gaps are far more
         -- likely to be ordinary prose ("Installing and configuring...")
